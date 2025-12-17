@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard | Real Estate</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: linear-gradient(120deg, #020617, #0f172a);
+      min-height: 100vh;
+      color: white;
+    }
+    .card {
+      border-radius: 15px;
+    }
+    table th, table td {
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-dark bg-dark shadow">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="index.html">🏠 RealEstate Admin</a>
+    <div>
+      <a href="index.html" class="btn btn-outline-light btn-sm">Home</a>
+      <button onclick="logout()" class="btn btn-danger btn-sm ms-2">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-5">
+
+  <!-- USERS -->
+  <div class="card shadow mb-5">
+    <div class="card-body">
+      <h4 class="fw-bold mb-3">
+        <i class="bi bi-people"></i> Users
+      </h4>
+
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="userTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PROPERTIES -->
+  <div class="card shadow">
+    <div class="card-body">
+      <h4 class="fw-bold mb-3">
+        <i class="bi bi-house"></i> Properties
+      </h4>
+
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Location</th>
+            <th>Price</th>
+            <th>Owner</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="propertyTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+const token = localStorage.getItem("token");
+if (!token) location.href = "login.html";
+
+function logout() {
+  localStorage.removeItem("token");
+  location.href = "login.html";
+}
+
+/* Load users */
+async function loadUsers() {
+  const res = await fetch("/admin/users", {
+    headers: { Authorization: "Bearer " + token }
+  });
+
+  if (!res.ok) {
+    alert("Admin access required");
+    location.href = "index.html";
+    return;
+  }
+
+  const users = await res.json();
+  const table = document.getElementById("userTable");
+
+  users.forEach(u => {
+    table.innerHTML += `
+      <tr>
+        <td>${u.id}</td>
+        <td>${u.name}</td>
+        <td>${u.email}</td>
+        <td>${u.role}</td>
+        <td>
+          <button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id})">
+            Delete
+          </button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+/* Load properties */
+async function loadProperties() {
+  const res = await fetch("/properties", {
+    headers: { Authorization: "Bearer " + token }
+  });
+
+  const props = await res.json();
+  const table = document.getElementById("propertyTable");
+
+  props.forEach(p => {
+    table.innerHTML += `
+      <tr>
+        <td>${p.id}</td>
+        <td>${p.title}</td>
+        <td>${p.location}</td>
+        <td>₹ ${p.price}</td>
+        <td>${p.user_id}</td>
+        <td>
+          <button class="btn btn-danger btn-sm" onclick="deleteProperty(${p.id})">
+            Delete
+          </button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+/* Delete user */
+async function deleteUser(id) {
+  if (!confirm("Delete this user?")) return;
+
+  const res = await fetch(`/admin/users/${id}`, {
+    method: "DELETE",
+    headers: { Authorization: "Bearer " + token }
+  });
+
+  if (res.ok) location.reload();
+  else alert("Delete failed");
+}
+
+/* Delete property */
+async function deleteProperty(id) {
+  if (!confirm("Delete this property?")) return;
+
+  const res = await fetch(`/properties/${id}`, {
+    method: "DELETE",
+    headers: { Authorization: "Bearer " + token }
+  });
+
+  if (res.ok) location.reload();
+  else alert("Delete failed");
+}
+
+loadUsers();
+loadProperties();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,22 @@
+body {
+  background: linear-gradient(120deg, #020617, #0f172a);
+  min-height: 100vh;
+  color: white;
+}
+
+.navbar {
+  border-bottom: 1px solid #222;
+}
+
+.card {
+  border-radius: 15px;
+  transition: 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+}
+
+.btn {
+  border-radius: 20px;
+}
